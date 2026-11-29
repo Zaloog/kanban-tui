@@ -202,6 +202,13 @@ async def test_task_due_date(test_app: KanbanTui):
         assert pilot.app.screen.query_one("#switch_due_date").value
         await pilot.click("#dateselect_due_date")
         await pilot.pause()
+        for container_name, label_name in (
+            ("WeekdayContainer", "WeekdayLabel"),
+            ("DayContainer", "DayLabel"),
+        ):
+            container = pilot.app.screen.query_one(container_name)
+            last_column = list(container.query(label_name))[6]
+            assert last_column.region.right <= container.content_region.right
 
 
 async def test_task_due_date_picker(test_app: KanbanTui):

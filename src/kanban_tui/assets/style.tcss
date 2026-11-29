@@ -155,6 +155,7 @@ TaskCard Markdown {
 }
 CustomDatePickerDialog {
   border:$success;
+  width:32;
   margin:-30 55 0 0;
 }
 
@@ -671,6 +672,14 @@ DatePicker DayLabel:focus {
     text-style: bold reverse;
     background:$success;
     color:auto;
+}
+DatePicker {
+  width: 28;
+}
+DatePicker,
+DatePicker WeekdayContainer,
+DatePicker DayContainer {
+  scrollbar-gutter: auto;
 }
 DatePicker MonthControl {
   border: none;
