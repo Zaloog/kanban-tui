@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.22.1
+### Fixed
+- Fixed the width of the due date calendar picker to display all days
+
 ## v0.22.0
 ### Added
 - Added search/filter function for cards
