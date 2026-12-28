@@ -66,6 +66,15 @@ class OrderedGroup(click.Group):
                     )
 
 
+def _validate_web_port(ctx: click.Context, param: click.Parameter, web: bool) -> bool:
+    if (
+        ctx.get_parameter_source("port") is click.core.ParameterSource.COMMANDLINE
+        and not web
+    ):
+        raise click.UsageError("--port can only be used together with --web")
+    return web
+
+
 @click.group(
     cls=OrderedGroup,
     context_settings={
@@ -75,9 +84,18 @@ class OrderedGroup(click.Group):
     invoke_without_command=True,
 )
 @click.version_option(prog_name="kanban-tui")
-@click.option("--web", is_flag=True, default=False, help="Host app locally")
+@click.option(
+    "--web",
+    is_flag=True,
+    default=False,
+    help="Host app locally",
+    callback=_validate_web_port,
+)
+@click.option(
+    "--port", type=int, default=8000, show_default=True, help="Port for the web server"
+)
 @click.pass_context
-def cli(ctx: click.Context, web: bool):
+def cli(ctx: click.Context, web: bool, port: int):
     """Running without any commands starts the TUI and should never be used by agents"""
     if web:
         try:
@@ -90,7 +108,7 @@ def cli(ctx: click.Context, web: bool):
             sys.exit(1)
 
         command = "ktui"
-        server = Server(command)
+        server = Server(command, port=port)
         server.serve()
     else:
         if ctx.invoked_subcommand is None:

@@ -187,6 +187,7 @@ This was added to support easier installation via [uv]'s `uvx` command.
 ### Normal Mode
 Start `kanban-tui` with by just running the tool without any command. The application can be closed by pressing `ctrl+q`.
 Pass the `--web` flag and follow the shown link to open `kanban-tui` in your browser.
+Use `--port` to choose the local web server port (default: `8000`), for example `ktui --web --port 8080`.
 ```bash
 ktui
 ```
@@ -197,6 +198,7 @@ Kanban-Tui will delete the temporary Config and Database after closing the appli
 Pass the `--clean` flag to start with an empty demo app.
 Pass the `--keep` flag to tell `kanban-tui` not to delete the temporary Database and Config.
 Pass the `--web` flag and follow the shown link to open `kanban-tui` in your browser.
+Use `--port` to choose the local web server port (default: `8000`), for example `ktui demo --web --port 8080`.
 
 ```bash
 ktui demo
