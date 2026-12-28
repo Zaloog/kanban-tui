@@ -1,12 +1,16 @@
 # Changelog
 
+## v0.23.0
+### Added
+- Added `--port` option to be used with `--web` flag to customize the port
+
 ## v0.22.1
 ### Fixed
 - Fixed the width of the due date calendar picker to display all days
 
 ## v0.22.0
 ### Added
-- Added search/filter function for cards
+- added search/filter function for cards
 
 ## v0.21.2
 ### Fixed
