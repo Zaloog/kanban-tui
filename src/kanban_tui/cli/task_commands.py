@@ -381,15 +381,21 @@ def move_task(app: KanbanTui, task_id: int, target_column: int):
             click.confirm(
                 "Task is not on the active board, still continue?", abort=True
             )
+        target_board = active_board
         if active_board.board_id != new_column.board_id:
             click.confirm(
                 "Target column is not on the active board, still continue?", abort=True
+            )
+            target_board = next(
+                board
+                for board in app.backend.get_boards()
+                if board.board_id == new_column.board_id
             )
 
         # Check if task can move to target column (dependency validation)
         can_move, reason = task.can_move_to_column(
             target_column=target_column,
-            start_column=active_board.start_column,
+            start_column=target_board.start_column,
             backend=app.backend,
         )
         if not can_move:
@@ -400,9 +406,9 @@ def move_task(app: KanbanTui, task_id: int, target_column: int):
         task.update_task_status(
             new_column=target_column,
             update_column_dict={
-                "reset": active_board.reset_column,
-                "start": active_board.start_column,
-                "finish": active_board.finish_column,
+                "reset": target_board.reset_column,
+                "start": target_board.start_column,
+                "finish": target_board.finish_column,
             },
         )
         task.column = target_column

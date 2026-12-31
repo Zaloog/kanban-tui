@@ -643,6 +643,74 @@ def test_task_move_to_other_board_finish_column_uses_append_mode(test_app):
     assert moved_task.position == 0
 
 
+@pytest.mark.parametrize("target_column", [5, 6, 7])
+def test_task_move_uses_destination_board_status_columns(test_app, target_column):
+    runner = CliRunner()
+    with runner.isolated_filesystem():
+        runner.invoke(cli, args=["board", "create", "Other board"], obj=test_app)
+        # Give the task existing start and finish dates on the active board.
+        with freeze_time("2026-04-03 10:00:00"):
+            result = runner.invoke(cli, args=["task", "move", "1", "2"], obj=test_app)
+            assert result.exit_code == 0
+        with freeze_time("2026-04-04 10:00:00"):
+            result = runner.invoke(cli, args=["task", "move", "1", "3"], obj=test_app)
+            assert result.exit_code == 0
+        with freeze_time("2026-04-05 10:00:00"):
+            result = runner.invoke(
+                cli,
+                args=["task", "move", "1", str(target_column)],
+                input="y",
+                obj=test_app,
+            )
+        assert result.exit_code == 0
+    moved_task = test_app.backend.get_task_by_id(task_id=1)
+    assert moved_task.column == target_column
+    if target_column == 5:  # Destination Ready column resets both dates.
+        assert moved_task.start_date is None
+        assert moved_task.finish_date is None
+    elif target_column == 6:  # Destination Doing column starts/reopens the task.
+        assert moved_task.start_date == datetime(2026, 4, 5, 10)
+        assert moved_task.finish_date is None
+    else:  # Destination Done column records the finish date.
+        assert moved_task.start_date == datetime(2026, 4, 3, 10)
+        assert moved_task.finish_date == datetime(2026, 4, 5, 10)
+
+
+def test_task_move_to_other_board_start_respects_dependencies(test_app):
+    runner = CliRunner()
+    with runner.isolated_filesystem():
+        runner.invoke(cli, args=["board", "create", "Other board"], obj=test_app)
+        runner.invoke(
+            cli,
+            args=["task", "create", "Dependent Task", "--depends-on", "1"],
+            obj=test_app,
+        )
+        result = runner.invoke(
+            cli, args=["task", "move", "6", "6"], input="y", obj=test_app
+        )
+        assert result.exit_code == 0
+        assert (
+            "Cannot move task: Task is blocked by unfinished dependencies"
+            in result.output
+        )
+        task = test_app.backend.get_task_by_id(task_id=6)
+        assert task.column == 1
+        assert task.start_date is None
+        assert task.finish_date is None
+
+        # Finish the dependency, then retry the same cross-board move.
+        result = runner.invoke(cli, args=["task", "move", "1", "3"], obj=test_app)
+        assert result.exit_code == 0
+        result = runner.invoke(
+            cli, args=["task", "move", "6", "6"], input="y", obj=test_app
+        )
+        assert result.exit_code == 0
+        moved_task = test_app.backend.get_task_by_id(task_id=6)
+        assert moved_task.column == 6
+        assert moved_task.start_date is not None
+        assert moved_task.finish_date is None
+
+
 def test_task_move_confirm_task_not_active_board(test_app):
     runner = CliRunner()
     task_id = 6
